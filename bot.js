@@ -1,10 +1,10 @@
-// Taqi: /taqi unirse entra a tu canal de voz y transcribe cada frase por persona; /taqi parar genera el acta.
+// Taqi: /taqi unirse entra a tu canal de voz y transcribe cada frase por persona; /taqi parar genera la transcripción.
 // Uso: npm run whisper (en otra terminal) y luego npm start.
 const { Client, GatewayIntentBits, Events, MessageFlags, ActivityType } = require('discord.js');
 const { joinVoiceChannel, EndBehaviorType, VoiceConnectionStatus, entersState } = require('@discordjs/voice');
 const OpusScript = require('opusscript');
 const { crearSesion, whisperDisponible } = require('./pipeline');
-const { escribirActa } = require('./acta');
+const { escribirTranscripcion } = require('./transcripcion');
 const { guardarMeta, sinCerrar, buscarRetomable, RETOMAR_MS } = require('./sesiones');
 const { APODO, MENSAJES: M, COMANDOS, cargarEmojis } = require('./marca');
 
@@ -110,21 +110,21 @@ async function terminar(motivo) {
   const fin = new Date();
   Object.assign(a.meta, { latido: fin.toISOString(), fin: fin.toISOString(), cerradaPor: motivo });
   guardarMeta(a.sesion.dir, a.meta);
-  const r = escribirActa(a.sesion.dir);
+  const r = escribirTranscripcion(a.sesion.dir);
   // Punto de integración futuro con una IA (resumen, etc.; fuera de alcance por ahora): recibiría r.ruta.
-  console.log(`[${hora()}] Acta: ${r.ruta} (${r.frases} frases). Descartadas: ${JSON.stringify(a.sesion.descartes)}`);
+  console.log(`[${hora()}] Transcripción: ${r.ruta} (${r.frases} frases). Descartadas: ${JSON.stringify(a.sesion.descartes)}`);
   await a.canal.guild.members.me.setNickname(a.apodoAnterior).catch(() => {});
   client.user.setPresence({ activities: [] });
   await a.aviso?.edit({ embeds: [M.terminado({ canalId: a.canal.id, inicio: a.inicio, fin })] }).catch(() => {});
   return { ...r, minutos: Math.max(1, Math.round((fin - a.inicio) / 60000)) };
 }
 
-// Al arrancar: las sesiones que murieron sin cerrarse reciben su acta. Las de más de 2 h se dan por cerradas.
+// Al arrancar: las sesiones que murieron sin cerrarse reciben su transcripción. Las de más de 2 h se dan por cerradas.
 function recuperarSesiones() {
   for (const { dir, meta } of sinCerrar()) {
     const ultimo = meta.latido ?? meta.inicio;
     if (Date.now() - new Date(ultimo) >= RETOMAR_MS) guardarMeta(dir, { ...meta, fin: ultimo, cerradaPor: 'caida' });
-    const r = escribirActa(dir);
+    const r = escribirTranscripcion(dir);
     console.log(`[${hora()}] Sesión interrumpida recuperada: ${r.ruta} (${r.frases} frases)`);
   }
 }
@@ -170,7 +170,7 @@ client.on(Events.VoiceStateUpdate, (antes, despues) => {
   }
 });
 
-// Ctrl+C, cerrar la ventana de la terminal o un error inesperado: se guarda el acta antes de salir.
+// Ctrl+C, cerrar la ventana de la terminal o un error inesperado: se guarda la transcripción antes de salir.
 async function cerrar(motivo, codigo) {
   console.log(`
 [${hora()}] Cerrando Taqi (${motivo})...`);

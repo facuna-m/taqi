@@ -54,7 +54,7 @@ function crearSesion({ dir = path.join(__dirname, 'sesiones', marcaTiempo()), ur
       }
       if (texto) { const limpio = limpiarTexto(texto, duracion); if (!limpio) descartes['alucinación']++; texto = limpio; }
       const frase = { inicio: inicio.toISOString(), userId, nombre, duracion, db, texto, ...(error && { error }) };
-      // Si Whisper falla, igual se escribe la línea (texto null) para que el acta marque el hueco.
+      // Si Whisper falla, igual se escribe la línea (texto null) para que la transcripción marque el hueco.
       if (texto !== '') { agregarLinea(archivo, JSON.stringify(frase) + '\n'); alTranscribir(frase); }
       return frase;
     });

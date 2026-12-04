@@ -1,4 +1,4 @@
-// Genera acta.md a partir de frases.jsonl (y sesion.json si existe). Se puede regenerar siempre desde el JSONL.
+// Genera transcripcion.md a partir de frases.jsonl (y sesion.json si existe). Se puede regenerar siempre desde el JSONL.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -12,14 +12,14 @@ function relativo(t, t0) {
   const mmss = `${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   return s >= 3600 ? `${Math.floor(s / 3600)}:${mmss}` : mmss;
 }
-// Símbolo de Taqi (versión positiva, para fondo claro) incrustado: el acta sigue siendo un solo archivo.
+// Símbolo de Taqi (versión positiva, para fondo claro) incrustado: la transcripción sigue siendo un solo archivo.
 // Lo muestran los visores con HTML (VS Code, Obsidian, Typora); GitHub y los visores de texto plano no.
 const SIMBOLO = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 18 80 64">'
   + '<g fill="#5B3FD9"><rect x="16" y="36" width="7" height="28" rx="3.5"/><rect x="27" y="24" width="7" height="52" rx="3.5"/><rect x="38" y="32" width="7" height="36" rx="3.5"/></g>'
   + '<g stroke="#17151F" stroke-width="7" stroke-linecap="round"><line x1="56" y1="36" x2="84" y2="36"/><line x1="56" y1="50" x2="78" y2="50"/><line x1="56" y1="64" x2="70" y2="64"/></g></svg>').toString('base64');
 const duracion =(ms) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.round(s / 60)} min`; };
 
-function generarActa({ frases, canal = 'canal de voz', inicio, fin, cortes = [] }) {
+function generarTranscripcion({ frases, canal = 'canal de voz', inicio, fin, cortes = [] }) {
   const orden = [...frases].sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
   const t0 = inicio ? new Date(inicio) : new Date(orden[0]?.inicio ?? Date.now());
   const ultima = orden.at(-1);
@@ -47,7 +47,7 @@ function generarActa({ frases, canal = 'canal de voz', inicio, fin, cortes = [] 
   }
 
   return [
-    `# Acta — ${escapar(canal)}`,
+    `# Transcripción — ${escapar(canal)}`,
     '',
     `**Fecha:** ${fecha(t0)} · **Hora:** ${hora(t0).slice(0, 5)}–${hora(t1).slice(0, 5)}  `,
     `\`${minutos} MIN · ${participantes.length} ${participantes.length === 1 ? 'VOZ' : 'VOCES'} · ES\`  `,
@@ -64,16 +64,16 @@ function generarActa({ frases, canal = 'canal de voz', inicio, fin, cortes = [] 
   ].join('\n');
 }
 
-function escribirActa(dir) {
+function escribirTranscripcion(dir) {
   const jsonl = path.join(dir, 'frases.jsonl');
   const frases = fs.existsSync(jsonl)
     ? fs.readFileSync(jsonl, 'utf8').split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) // una línea a medio escribir tras una caída se ignora
     : [];
   const metaPath = path.join(dir, 'sesion.json');
   const meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, 'utf8')) : {};
-  const destino = path.join(dir, 'acta.md');
-  fs.writeFileSync(destino, generarActa({ frases, ...meta }));
+  const destino = path.join(dir, 'transcripcion.md');
+  fs.writeFileSync(destino, generarTranscripcion({ frases, ...meta }));
   return { ruta: destino, frases: frases.length, voces: new Set(frases.map((f) => f.nombre)).size };
 }
 
-module.exports = { generarActa, escribirActa };
+module.exports = { generarTranscripcion, escribirTranscripcion };
