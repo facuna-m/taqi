@@ -3,9 +3,11 @@
 const { Client, GatewayIntentBits, Events, MessageFlags, ActivityType } = require('discord.js');
 const { joinVoiceChannel, EndBehaviorType, VoiceConnectionStatus, entersState } = require('@discordjs/voice');
 const OpusScript = require('opusscript');
+const fs = require('node:fs');
+const path = require('node:path');
 const { crearSesion, whisperDisponible } = require('./pipeline');
 const { escribirTranscripcion } = require('./transcripcion');
-const { guardarMeta, sinCerrar, buscarRetomable, RETOMAR_MS } = require('./sesiones');
+const { guardarMeta, sinCerrar, buscarRetomable, rutaDeBoton, RETOMAR_MS } = require('./sesiones');
 const { APODO, MENSAJES: M, COMANDOS, cargarEmojis } = require('./marca');
 
 const { DISCORD_TOKEN, GUILD_ID } = process.env;
@@ -139,6 +141,14 @@ client.once(Events.ClientReady, async () => {
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
+  if (interaction.isButton() && interaction.guildId === GUILD_ID) {
+    const ruta = rutaDeBoton(interaction.customId);
+    if (!ruta) return;
+    if (actual && path.dirname(ruta) === actual.sesion.dir) return interaction.reply(efimero(M.transcripcionNoLista())); // se retomó tras un corte
+    if (!fs.existsSync(ruta)) return interaction.reply(efimero(M.transcripcionNoEncontrada()));
+    const nombre = `transcripcion-${path.basename(path.dirname(ruta))}.md`;
+    return interaction.reply({ files: [{ attachment: ruta, name: nombre }], flags: MessageFlags.Ephemeral });
+  }
   if (!interaction.isChatInputCommand() || interaction.guildId !== GUILD_ID || interaction.commandName !== 'taqi') return;
   const canalVoz = interaction.member.voice?.channel;
   const sub = interaction.options.getSubcommand();

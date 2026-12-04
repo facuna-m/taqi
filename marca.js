@@ -56,6 +56,8 @@ const MENSAJES = {
   nadaQueParar: () => tarjeta('aviso', 'No estoy transcribiendo', 'No hay ninguna reunión en curso.'),
   otroCanal: (canalId) => tarjeta('aviso', 'Estás en otro canal', `Entra a <#${canalId}> para detener la transcripción.`),
   yaTermino: () => tarjeta('inactivo', 'Ya había terminado', 'Esa transcripción ya se cerró.'),
+  transcripcionNoLista: () => tarjeta('aviso', 'Todavía estoy transcribiendo', 'Esta reunión sigue en curso. Podrás descargarla cuando alguien use `/taqi parar`.'),
+  transcripcionNoEncontrada: () => tarjeta('aviso', 'No encuentro esa transcripción', 'Ya no está en el PC donde corro: la borraron o la movieron.'),
 };
 
 const COMANDOS = [{

@@ -37,4 +37,12 @@ function buscarRetomable(canalId, ahora = new Date(), base = BASE) {
     .sort((a, b) => b.desde - a.desde)[0] ?? null;
 }
 
-module.exports = { BASE, RETOMAR_MS, leerMeta, guardarMeta, sinCerrar, buscarRetomable };
+// Botón "Descargar transcripción": su customId lleva la carpeta de la sesión, así sigue sirviendo tras un reinicio.
+const BOTON = 'transcripcion:';
+// Solo acepta nombres de carpeta de sesión (2026-12-02_233352): nadie puede pedir otra ruta, como ../.env.
+function rutaDeBoton(customId, base = BASE) {
+  const carpeta = customId.startsWith(BOTON) && customId.slice(BOTON.length);
+  return /^\d{4}-\d{2}-\d{2}_\d{6}$/.test(carpeta) ? path.join(base, carpeta, 'transcripcion.md') : null;
+}
+
+module.exports = { BASE, RETOMAR_MS, BOTON, leerMeta, guardarMeta, sinCerrar, buscarRetomable, rutaDeBoton };

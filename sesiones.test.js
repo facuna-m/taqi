@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { guardarMeta, leerMeta, sinCerrar, buscarRetomable } = require('./sesiones');
+const { guardarMeta, leerMeta, sinCerrar, buscarRetomable, rutaDeBoton } = require('./sesiones');
 
 const ahora = new Date('2026-11-27T15:00:00Z');
 const hace = (min) => new Date(ahora - min * 60000).toISOString();
@@ -46,4 +46,11 @@ test('guardarMeta reemplaza sin dejar el temporal', () => {
   assert.strictEqual(leerMeta(path.join(b, 's')).latido, hace(0));
   assert.deepStrictEqual(fs.readdirSync(path.join(b, 's')), ['sesion.json']);
   fs.rmSync(b, { recursive: true });
+});
+
+test('rutaDeBoton solo acepta carpetas de sesión', () => {
+  assert.strictEqual(rutaDeBoton('transcripcion:2026-12-02_233352', '/b'), path.join('/b', '2026-12-02_233352', 'transcripcion.md'));
+  for (const id of ['transcripcion:../.env', 'transcripcion:', 'transcripcion:2026-12-02_233352/..', 'otro:2026-12-02_233352', 'transcripcion:simulacion-2026-11-27_010314']) {
+    assert.strictEqual(rutaDeBoton(id, '/b'), null, id);
+  }
 });
