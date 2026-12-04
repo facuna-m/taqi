@@ -37,15 +37,15 @@ function tarjeta(color, titulo, texto, pie) {
 const MENSAJES = {
   escuchando: ({ canalId, inicio, corte }) => tarjeta('grabando', 'Estoy transcribiendo',
     [`<#${canalId}> desde las ${t(inicio)}. Lo que se diga queda por escrito; el audio no se guarda.`,
-      corte && `Retomo el acta donde quedó: hubo un corte de ${t(corte.desde)} a ${t(corte.hasta)}.`,
+      corte && `Retomo la transcripción donde quedó: hubo un corte de ${t(corte.desde)} a ${t(corte.hasta)}.`,
       'Usa `/taqi parar` cuando terminen.'].filter(Boolean).join('\n\n'), 'EN VIVO'),
   // Reemplaza al aviso de arriba al terminar, para que no siga diciendo que graba.
   terminado: ({ canalId, inicio, fin }) => tarjeta('inactivo', 'Ya no estoy transcribiendo', `<#${canalId}> · ${t(inicio)}–${t(fin)}`),
   listo: ({ frases, voces: n, minutos }) => tarjeta('violeta', 'Listo. Tu reunión ya está por escrito.',
-    frases ? 'El acta quedó guardada en el PC donde corre Taqi.' : 'No alcancé a escuchar nada, así que el acta quedó vacía.',
+    frases ? 'La transcripción quedó guardada en el PC donde corre Taqi.' : 'No alcancé a escuchar nada, así que la transcripción quedó vacía.',
     `${minutos} MIN · ${voces(n).toUpperCase()} · ${frases} FRASES · ES`),
   desconectado: ({ canalId, frases }) => tarjeta('aviso', 'Me desconecté del canal',
-    `Perdí la conexión con <#${canalId}>. Guardé lo que alcancé a escuchar (${frases} frases).\n\nUsa \`/taqi unirse\` y sigo en la misma acta.`),
+    `Perdí la conexión con <#${canalId}>. Guardé lo que alcancé a escuchar (${frases} frases).\n\nUsa \`/taqi unirse\` y sigo en la misma transcripción.`),
   bienvenida: (userId) => `${EMOJI.grabando} <@${userId}>, estoy transcribiendo este canal. El audio no se guarda.`,
   // Errores (solo los ve quien usó el comando)
   yaEscuchando: (canalId) => tarjeta('aviso', 'Ya estoy en otra reunión', `Estoy transcribiendo <#${canalId}>. Solo puedo estar en un canal a la vez.`),
@@ -63,7 +63,7 @@ const COMANDOS = [{
   description: 'Transcribe tus reuniones de voz',
   options: [
     { type: 1, name: 'unirse', description: 'Entro a tu canal de voz y empiezo a transcribir' },
-    { type: 1, name: 'parar', description: 'Dejo de transcribir y guardo el acta' },
+    { type: 1, name: 'parar', description: 'Dejo de transcribir y guardo la transcripción' },
   ],
 }];
 
