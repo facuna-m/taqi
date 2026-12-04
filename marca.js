@@ -38,6 +38,7 @@ function tarjeta(color, titulo, texto, pie) {
 const MENSAJES = {
   escuchando: ({ canalId, inicio, corte }) => tarjeta('grabando', 'Estoy transcribiendo',
     [`<#${canalId}> desde las ${t(inicio)}. Lo que se diga queda por escrito; el audio no se guarda.`,
+      'Al terminar, cualquiera podrá descargar la transcripción con un botón.',
       corte && `Retomo la transcripción donde quedó: hubo un corte de ${t(corte.desde)} a ${t(corte.hasta)}.`,
       'Usa `/taqi parar` cuando terminen.'].filter(Boolean).join('\n\n'), 'EN VIVO'),
   // Reemplaza al aviso de arriba al terminar, para que no siga diciendo que graba.
@@ -47,7 +48,7 @@ const MENSAJES = {
     `${minutos} MIN · ${voces(n).toUpperCase()} · ${frases} FRASES · ES`),
   desconectado: ({ canalId, frases }) => tarjeta('aviso', 'Me desconecté del canal',
     `Perdí la conexión con <#${canalId}>. Guardé lo que alcancé a escuchar (${frases} frases).\n\nUsa \`/taqi unirse\` y sigo en la misma transcripción.`),
-  bienvenida: (userId) => `${EMOJI.grabando} <@${userId}>, estoy transcribiendo este canal. El audio no se guarda.`,
+  bienvenida: (userId) => `${EMOJI.grabando} <@${userId}>, estoy transcribiendo este canal. El audio no se guarda y al terminar la transcripción se podrá descargar.`,
   // Errores (solo los ve quien usó el comando)
   yaEscuchando: (canalId) => tarjeta('aviso', 'Ya estoy en otra reunión', `Estoy transcribiendo <#${canalId}>. Solo puedo estar en un canal a la vez.`),
   sinCanal: () => tarjeta('aviso', 'No sé a qué canal ir', 'Entra a un canal de voz y vuelve a usar `/taqi unirse`.'),
