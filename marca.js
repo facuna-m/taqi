@@ -2,7 +2,8 @@
 // Voz: breve, atenta, sin protagonismo, de tú, frases cortas.
 const fs = require('node:fs');
 const path = require('node:path');
-const { EmbedBuilder } = require('discord.js');
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { BOTON } = require('./sesiones');
 
 // El violeta va en lo neutro; la Lima no se usa porque Discord tiene tema claro y el manual la prohíbe sobre fondos claros.
 const COLOR = { violeta: 0x5B3FD9, grabando: 0xF2545B, inactivo: 0xA391F0, aviso: 0xFFB547 };
@@ -42,7 +43,7 @@ const MENSAJES = {
   // Reemplaza al aviso de arriba al terminar, para que no siga diciendo que graba.
   terminado: ({ canalId, inicio, fin }) => tarjeta('inactivo', 'Ya no estoy transcribiendo', `<#${canalId}> · ${t(inicio)}–${t(fin)}`),
   listo: ({ frases, voces: n, minutos }) => tarjeta('violeta', 'Listo. Tu reunión ya está por escrito.',
-    frases ? 'La transcripción quedó guardada en el PC donde corre Taqi.' : 'No alcancé a escuchar nada, así que la transcripción quedó vacía.',
+    frases ? 'Cualquiera puede descargar la transcripción con el botón de abajo.' : 'No alcancé a escuchar nada, así que la transcripción quedó vacía.',
     `${minutos} MIN · ${voces(n).toUpperCase()} · ${frases} FRASES · ES`),
   desconectado: ({ canalId, frases }) => tarjeta('aviso', 'Me desconecté del canal',
     `Perdí la conexión con <#${canalId}>. Guardé lo que alcancé a escuchar (${frases} frases).\n\nUsa \`/taqi unirse\` y sigo en la misma transcripción.`),
@@ -60,6 +61,10 @@ const MENSAJES = {
   transcripcionNoEncontrada: () => tarjeta('aviso', 'No encuentro esa transcripción', 'Ya no está en el PC donde corro: la borraron o la movieron.'),
 };
 
+// Fila con el botón "Descargar transcripción" de una sesión (carpeta: 2026-12-02_233352).
+const descarga = (carpeta) => new ActionRowBuilder().addComponents(new ButtonBuilder()
+  .setCustomId(`${BOTON}${carpeta}`).setLabel('Descargar transcripción').setEmoji('📄').setStyle(ButtonStyle.Secondary));
+
 const COMANDOS = [{
   name: 'taqi',
   description: 'Transcribe tus reuniones de voz',
@@ -69,4 +74,4 @@ const COMANDOS = [{
   ],
 }];
 
-module.exports = { COLOR, APODO, EMOJI, MENSAJES, COMANDOS, cargarEmojis };
+module.exports = { COLOR, APODO, EMOJI, MENSAJES, COMANDOS, cargarEmojis, descarga };

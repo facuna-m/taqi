@@ -8,7 +8,7 @@ const path = require('node:path');
 const { crearSesion, whisperDisponible } = require('./pipeline');
 const { escribirTranscripcion } = require('./transcripcion');
 const { guardarMeta, sinCerrar, buscarRetomable, rutaDeBoton, RETOMAR_MS } = require('./sesiones');
-const { APODO, MENSAJES: M, COMANDOS, cargarEmojis } = require('./marca');
+const { APODO, MENSAJES: M, COMANDOS, cargarEmojis, descarga } = require('./marca');
 
 const { DISCORD_TOKEN, GUILD_ID } = process.env;
 if (!DISCORD_TOKEN || !GUILD_ID) {
@@ -21,6 +21,7 @@ const SILENCIO_MS = 800; // fin de frase tras este silencio
 const MAX_FRASE_BYTES = 25 * 192000; // 25 s de PCM 48 kHz estéreo: la ventana de Whisper es de 30 s
 const hora = (d = new Date()) => d.toLocaleTimeString('es-CL', { hour12: false });
 const efimero = (embed) => ({ embeds: [embed], flags: MessageFlags.Ephemeral });
+const botones = (r) => (r.frases ? [descarga(r.carpeta)] : []); // una transcripción vacía no tiene nada que descargar
 
 let actual = null; // la transcripción en curso (una a la vez)
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates] });
@@ -92,7 +93,7 @@ async function iniciar(canal, canalTexto) {
     catch {
       if (actual !== a) return;
       const r = await terminar('desconexion');
-      await canalTexto?.send({ embeds: [M.desconectado({ canalId: canal.id, frases: r.frases })] }).catch(() => {});
+      await canalTexto?.send({ embeds: [M.desconectado({ canalId: canal.id, frases: r.frases })], components: botones(r) }).catch(() => {});
     }
   });
   console.log(`[${hora()}] ${previa ? 'Retomando' : 'Transcribiendo'} "${canal.name}". Sesión: ${sesion.dir}`);
@@ -118,7 +119,7 @@ async function terminar(motivo) {
   await a.canal.guild.members.me.setNickname(a.apodoAnterior).catch(() => {});
   client.user.setPresence({ activities: [] });
   await a.aviso?.edit({ embeds: [M.terminado({ canalId: a.canal.id, inicio: a.inicio, fin })] }).catch(() => {});
-  return { ...r, minutos: Math.max(1, Math.round((fin - a.inicio) / 60000)) };
+  return { ...r, carpeta: path.basename(a.sesion.dir), minutos: Math.max(1, Math.round((fin - a.inicio) / 60000)) };
 }
 
 // Al arrancar: las sesiones que murieron sin cerrarse reciben su transcripción. Las de más de 2 h se dan por cerradas.
@@ -168,7 +169,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     if (canalVoz?.id !== actual.canal.id) return interaction.reply(efimero(M.otroCanal(actual.canal.id)));
     await interaction.deferReply();
     const r = await terminar('comando');
-    await interaction.editReply({ embeds: [r ? M.listo(r) : M.yaTermino()] });
+    await interaction.editReply(r ? { embeds: [M.listo(r)], components: botones(r) } : { embeds: [M.yaTermino()] });
   }
 });
 
